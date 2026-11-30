@@ -65,6 +65,8 @@ const SECTIONS: { titleKey: string; icon: React.ComponentType<{ className?: stri
       { key: 'landingSuccessfulAuditions', labelKey: 'adminConfig.fields.landingSuccessfulAuditions', type: 'number', category: 'LANDING_STATS' },
       { key: 'landingSuccessRate', labelKey: 'adminConfig.fields.landingSuccessRate', type: 'number', category: 'LANDING_STATS' },
       { key: 'landingBlogsEnabled', labelKey: 'adminConfig.fields.landingBlogsEnabled', type: 'boolean', category: 'LANDING_STATS', descriptionKey: 'adminConfig.descriptions.landingBlogsEnabled' },
+      { key: 'workshopsEnabled', labelKey: 'adminConfig.fields.workshopsEnabled', type: 'boolean', category: 'WORKSHOPS', descriptionKey: 'adminConfig.descriptions.workshopsEnabled' },
+      { key: 'workshopPaymentsEnabled', labelKey: 'adminConfig.fields.workshopPaymentsEnabled', type: 'boolean', category: 'WORKSHOPS', descriptionKey: 'adminConfig.descriptions.workshopPaymentsEnabled' },
     ],
   },
   {

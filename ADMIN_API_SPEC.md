@@ -38,14 +38,138 @@ These exist and the UI is wired up:
 | `GET /super-admin/stats/jobs` | Job stats |
 | `GET /super-admin/stats/applications` | Application stats |
 | `GET /super-admin/stats/distribution` | Type distribution |
-| `GET /super-admin/config` | Read system config |
-| `PUT /super-admin/config` | Update config key |
+| `GET /admin/config` | Read system config |
+| `PUT /admin/config` | Update config key |
 
 ---
 
 ## 🟡 Pending — needed for the rest of the admin panel
 
 Below are the menu sections currently showing "Coming Soon" in the UI, with the endpoints + responses needed to bring each online.
+
+---
+
+### 0. WORKSHOPS AND REGISTRATIONS
+
+The frontend workshop module uses the following endpoints. All admin endpoints require
+`Authorization: Bearer <jwt>` with role `ADMIN`. Public listing and registration endpoints
+must be rate-limited and validate all user input.
+
+#### `GET /public/workshops`
+
+Returns landing-page settings and only published workshops with `showOnLanding: true`.
+```json
+{
+  "success": true,
+  "data": {
+    "workshopsEnabled": true,
+    "paymentsEnabled": true,
+    "items": [
+      {
+        "id": 10,
+        "title": "Acting for Camera",
+        "description": "A practical on-camera acting workshop.",
+        "learningOutcomes": ["Audition framing", "Scene performance"],
+        "durationDays": 2,
+        "mode": "OFFLINE",
+        "startAt": "2026-12-10T10:00:00+05:30",
+        "endAt": "2026-12-11T17:00:00+05:30",
+        "registrationDeadline": "2026-12-08T23:59:00+05:30",
+        "venue": "Studio address",
+        "city": "Mumbai",
+        "onlinePlatform": null,
+        "instructorName": "Instructor name",
+        "language": "Marathi",
+        "targetAudience": "Aspiring actors",
+        "prerequisites": "None",
+        "feeAmount": 1499,
+        "capacity": 30,
+        "coverImageUrl": "https://...",
+        "status": "PUBLISHED",
+        "showOnLanding": true,
+        "registeredCount": 8
+      }
+    ]
+  }
+}
+```
+
+The `workshopsEnabled` and `paymentsEnabled` values must come from the corresponding
+system configuration keys (`workshopsEnabled`, `workshopPaymentsEnabled`). Return an
+empty `items` array when workshops are hidden. `mode` is `ONLINE`, `OFFLINE`, or `HYBRID`;
+`status` is `DRAFT`, `PUBLISHED`, or `CANCELLED`.
+
+#### `GET /admin/workshops`
+
+Returns all workshops for the admin, including drafts and cancelled workshops.
+
+#### `POST /admin/workshops` and `PUT /admin/workshops/{id}`
+
+Accept the workshop fields shown above except `id` and `registeredCount`. Validate
+`endAt > startAt`, positive `durationDays`, non-negative `feeAmount`, and any seat limit.
+Only published workshops that are enabled, visible, and still open for registration may
+be registered for publicly.
+
+#### `PATCH /admin/workshops/{id}/publish`
+
+Publish or unpublish a workshop. The frontend sends `{ "published": true|false }` and
+expects the updated workshop in the response.
+
+#### `DELETE /admin/workshops/{id}`
+
+Delete/archive a workshop without deleting its registration/payment audit history.
+
+#### `GET /admin/workshops/{id}/registrations`
+
+Returns attendee records with `id`, `fullName`, `email`, `mobile`, `paymentStatus`,
+`amount`, and `registeredAt`. Payment status is `PENDING`, `PAID`, `FAILED`,
+`NOT_REQUIRED`, or `REFUNDED`. This endpoint must be admin-only; never expose this
+personal information on public endpoints.
+
+#### `POST /public/workshops/{id}/registrations`
+
+Request body:
+```json
+{ "fullName": "Attendee Name", "email": "person@example.com", "mobile": "+919876543210" }
+```
+
+When payments are disabled, or the workshop fee is zero, create a confirmed registration
+with payment status `NOT_REQUIRED` and respond:
+```json
+{ "success": true, "data": { "registrationId": 501, "paymentRequired": false } }
+```
+
+When payments are enabled, calculate the amount from the database (never trust an amount
+sent by the browser), create a pending registration and gateway order, and respond:
+```json
+{
+  "success": true,
+  "data": {
+    "registrationId": 502,
+    "paymentRequired": true,
+    "checkoutUrl": "https://payment-provider.example/checkout/..."
+  }
+}
+```
+
+The backend must verify the gateway callback/webhook signature server-side before marking
+a registration `PAID` and confirming the seat. Handle duplicate callbacks idempotently,
+expired/failed payments, capacity races, refunds, and abandoned pending registrations.
+Do not accept payment credentials or a claimed payment-success flag from the browser.
+The configured gateway secret/key must remain in backend environment/secret storage.
+`checkoutUrl` must be a provider-hosted HTTPS checkout URL.
+
+#### Admin system configuration keys
+
+Add these boolean keys to `GET/PUT /admin/config`, category `WORKSHOPS`:
+
+| Key | Purpose |
+|---|---|
+| `workshopsEnabled` | Show/hide the workshops section on the landing page |
+| `workshopPaymentsEnabled` | Enable/disable paid checkout for workshop registrations |
+
+When `workshopPaymentsEnabled` is false, registrations should be free and the public API
+must return `paymentsEnabled: false`.
 
 ---
 

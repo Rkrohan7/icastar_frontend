@@ -115,6 +115,11 @@ export const AdminLayout: React.FC = () => {
       icon: FileTextIcon,
     },
     {
+      labelKey: 'adminWorkshops.title',
+      path: '/admin/workshops',
+      icon: CalendarIcon,
+    },
+    {
       labelKey: 'adminLayout.nav.reportsAnalytics',
       path: '/admin/reports',
       icon: ChartBarIcon,

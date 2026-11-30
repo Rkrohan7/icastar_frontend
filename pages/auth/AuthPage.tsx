@@ -5,6 +5,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import logo from '../../assets/icaster.png'
 import ctaBg from '../../assets/cta-bg.jpg'
 import { useTranslation } from '@/i18n'
+import WorkshopsSection from '@/components/WorkshopsSection'
 import {
   HeroSection,
   SearchRolesSection,
@@ -14,7 +15,6 @@ import {
   StatsSection,
   BlogSection,
   TestimonialsSection,
-  EventsSection,
   AboutSection,
   FAQSection
 } from './LandingComponents'
@@ -63,7 +63,7 @@ const AuthPage = () => {
 
       <HowItWorksSection />
 
-      <EventsSection />
+      <WorkshopsSection />
 
       <StatsSection />
 

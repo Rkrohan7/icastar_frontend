@@ -468,6 +468,8 @@ export interface SystemConfig {
   landingCastingDirectors: number
   landingSuccessfulAuditions: number
   landingSuccessRate: number
+  workshopsEnabled: boolean
+  workshopPaymentsEnabled: boolean
 }
 
 export interface ConfigUpdatePayload {
@@ -986,17 +988,19 @@ const superAdminService = {
   // Configuration — rarely changes, persist across reloads
   async getConfig(): Promise<SystemConfig> {
     return cachedGet('admin:config', async () => {
-      const resp = await apiClient.get('/super-admin/config')
+      const resp = await apiClient.get('/admin/config')
       const config = unwrap<SystemConfig>(resp)
       return {
         ...config,
         incompleteProfilePopupEnabled: String(config.incompleteProfilePopupEnabled).toLowerCase() === 'true',
+        workshopsEnabled: String(config.workshopsEnabled).toLowerCase() === 'true',
+        workshopPaymentsEnabled: String(config.workshopPaymentsEnabled).toLowerCase() === 'true',
       }
     }, { ttl: CONFIG_TTL, persist: true })
   },
 
   async updateConfig(payload: ConfigUpdatePayload): Promise<void> {
-    await apiClient.put('/super-admin/config', payload)
+    await apiClient.put('/admin/config', payload)
     invalidateCache('admin:config')
   },
 

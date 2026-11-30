@@ -28,6 +28,7 @@ import SuperAdminArtistsPage from '@/pages/admin/SuperAdminArtistsPage'
 import SuperAdminJobsPage from '@/pages/admin/SuperAdminJobsPage'
 import SuperAdminReportsPage from '@/pages/admin/SuperAdminReportsPage'
 import SuperAdminConfigPage from '@/pages/admin/SuperAdminConfigPage'
+import SuperAdminWorkshopsPage from '@/pages/admin/SuperAdminWorkshopsPage'
 import AdminComingSoonPage from '@/pages/admin/AdminComingSoonPage'
 import SuperAdminAdminUsersPage from '@/pages/admin/SuperAdminAdminUsersPage'
 import SuperAdminAuditionsPage, { SuperAdminAuditionApprovalsPage } from '@/pages/admin/SuperAdminAuditionsPage'
@@ -231,6 +232,10 @@ const AppRouter = () =>
         {
           path: '/admin/blogs',
           element: <SuperAdminBlogsPage />,
+        },
+        {
+          path: '/admin/workshops',
+          element: <SuperAdminWorkshopsPage />,
         },
         {
           path: '/admin/config',
