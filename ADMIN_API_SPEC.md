@@ -159,6 +159,14 @@ Do not accept payment credentials or a claimed payment-success flag from the bro
 The configured gateway secret/key must remain in backend environment/secret storage.
 `checkoutUrl` must be a provider-hosted HTTPS checkout URL.
 
+For Razorpay sandbox testing, configure the backend with the Razorpay **Test Mode**
+key ID, key secret, and webhook secret (for example, `RAZORPAY_KEY_ID`,
+`RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET`) using the backend's secret
+store/environment configuration. Use the test-mode API endpoint and verify webhook
+signatures with the test webhook secret. Never put these values in frontend environment
+variables or return them in API responses. Keep live credentials disabled in test
+environments.
+
 #### Admin system configuration keys
 
 Add these boolean keys to `GET/PUT /admin/config`, category `WORKSHOPS`:

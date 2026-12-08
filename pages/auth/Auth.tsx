@@ -61,8 +61,6 @@ const Auth = () => {
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [isLoading, setIsLoading] = useState(false)
-  const [loginChallengeId, setLoginChallengeId] = useState('')
-  const [loginOtp, setLoginOtp] = useState('')
   const [registrationChallengeId, setRegistrationChallengeId] = useState('')
   const [emailOtp, setEmailOtp] = useState('')
   const [activeTab, setActiveTab] = useState('signin')
@@ -105,25 +103,11 @@ const Auth = () => {
 
   const handleSignIn = async (e: FormEvent) => {
     e.preventDefault()
-    if (!loginChallengeId && !validateSignIn()) return
-    if (loginChallengeId && !/^\d{6}$/.test(loginOtp)) {
-      setErrors({ otp: t('auth.validation.otpInvalid') })
-      return
-    }
+    if (!validateSignIn()) return
     setIsLoading(true)
     try {
-      if (!loginChallengeId) {
-        const credentials: LoginRequest = { email: email.trim(), password }
-        const challengeId = await authService.requestLoginOtp(credentials)
-        setLoginChallengeId(challengeId)
-        setLoginOtp('')
-        toast.success(t('auth.toast.loginOtpSent'))
-        return
-      }
-
-      const { data } = await authService.verifyLoginOtp(loginChallengeId, loginOtp)
-      setLoginChallengeId('')
-      setLoginOtp('')
+      const credentials: LoginRequest = { email: email.trim(), password }
+      const { data } = await authService.login(credentials)
 
       const userRole = data?.role as UserRole
       localStorage.setItem('role', userRole)
@@ -173,13 +157,9 @@ const Auth = () => {
       if (error?.code === 'ERR_NETWORK') {
         toast.error(t('auth.toast.networkError'))
       } else if (apiMsg) {
-        if (loginChallengeId) {
-          setErrors({ otp: apiMsg })
-        } else {
-          const msg = apiMsg.toLowerCase()
-          if (msg.includes('email') || msg.includes('password') || msg.includes('invalid') || msg.includes('credential')) {
-            setErrors({ email: ' ', password: apiMsg })
-          }
+        const msg = apiMsg.toLowerCase()
+        if (msg.includes('email') || msg.includes('password') || msg.includes('invalid') || msg.includes('credential')) {
+          setErrors({ email: ' ', password: apiMsg })
         }
         toast.error(apiMsg)
       } else {
@@ -309,19 +289,6 @@ const Auth = () => {
     }
   }
 
-  const handleResendLoginOtp = async () => {
-    if (!loginChallengeId) return
-    setIsLoading(true)
-    try {
-      await authService.resendLoginOtp(loginChallengeId)
-      toast.success(t('auth.toast.loginOtpSent'))
-    } catch (error: any) {
-      toast.error(getApiErrorMessage(error?.response?.data) || t('auth.toast.signInFailed'))
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
   const handleResendRegistrationOtp = async () => {
     if (!registrationChallengeId) return
     setIsLoading(true)
@@ -379,8 +346,6 @@ const Auth = () => {
                 setLastName('')
                 setMobile('')
                 setAcceptedTerms(false)
-                setLoginChallengeId('')
-                setLoginOtp('')
                 setRegistrationChallengeId('')
                 setEmailOtp('')
                 setErrors({})
@@ -403,8 +368,6 @@ const Auth = () => {
               {/* Sign In Form */}
               <TabsContent value='signin'>
                 <form onSubmit={handleSignIn} className='space-y-4'>
-                  {!loginChallengeId ? (
-                    <>
                   <div className='space-y-2'>
                     <Label htmlFor='signin-email' className='text-white/90'>{t('common.labels.email')}</Label>
                     <Input
@@ -458,51 +421,6 @@ const Auth = () => {
                       </Link>
                     </div>
                   </div>
-                    </>
-                  ) : (
-                    <div className='space-y-3'>
-                      <p className='text-sm text-white/80'>
-                        {t('auth.otp.loginInstructions', { email })}
-                      </p>
-                      <div className='space-y-2'>
-                        <Label htmlFor='login-otp' className='text-white/90'>
-                          {t('auth.otp.code')}
-                        </Label>
-                        <Input
-                          id='login-otp'
-                          inputMode='numeric'
-                          autoComplete='one-time-code'
-                          maxLength={6}
-                          value={loginOtp}
-                          onChange={event => {
-                            setLoginOtp(event.target.value.replace(/\D/g, '').slice(0, 6))
-                            if (errors.otp) setErrors(prev => ({ ...prev, otp: '' }))
-                          }}
-                          className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 tracking-[0.4em] text-center ${errors.otp ? 'border-red-500' : ''}`}
-                        />
-                        {errors.otp && <p className='text-xs text-red-400'>{errors.otp}</p>}
-                      </div>
-                      <div className='flex justify-between text-sm'>
-                        <button
-                          type='button'
-                          className='text-orange-300 hover:text-orange-200 disabled:opacity-50'
-                          disabled={isLoading}
-                          onClick={handleResendLoginOtp}>
-                          {t('auth.otp.resend')}
-                        </button>
-                        <button
-                          type='button'
-                          className='text-white/60 hover:text-white'
-                          onClick={() => {
-                            setLoginChallengeId('')
-                            setLoginOtp('')
-                            setErrors({})
-                          }}>
-                          {t('auth.otp.changeDetails')}
-                        </button>
-                      </div>
-                    </div>
-                  )}
 
                   <Button
                     type='submit'
@@ -514,7 +432,7 @@ const Auth = () => {
                         {t('auth.signingIn')}
                       </>
                     ) : (
-                      loginChallengeId ? t('auth.otp.verifyAndSignIn') : t('auth.otp.sendCode')
+                      t('common.actions.signIn')
                     )}
                   </Button>
                   <div className='mt-6 pt-4 border-t border-white/10 text-center'>

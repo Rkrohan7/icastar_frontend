@@ -97,6 +97,18 @@ const storeAuthResponse = (response: AuthResponse): void => {
 }
 
 export const authService = {
+  async login(credentials: LoginRequest): Promise<AuthResponse> {
+    try {
+      const response = await api.post<AuthResponse>('/auth/login', credentials)
+      if (!response.data?.data?.token) throw new Error('Login did not return an auth token')
+      storeAuthResponse(response.data)
+      return response.data
+    } catch (error) {
+      console.error('Login failed:', error)
+      throw error
+    }
+  },
+
   async requestLoginOtp(credentials: LoginRequest): Promise<string> {
     try {
       const response = await api.post<OtpChallengeResponse>('/auth/login/otp/request', credentials)
